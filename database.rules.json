@@ -1,0 +1,86 @@
+{
+  "rules": {
+    "users": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    },
+    "leaderboard": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    },
+    "names": {
+      "$name": {
+        ".read": "auth != null",
+        ".write": "auth != null && (!data.exists() || data.val() === auth.uid)",
+        ".validate": "newData.val() === auth.uid"
+      }
+    },
+    "queue": {
+      "$key": {
+        ".read": "auth != null",
+        ".write": "auth != null"
+      }
+    },
+    "matches": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null"
+      }
+    },
+    "challenges": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$gid": {
+          ".write": "auth != null && (!data.exists() || auth.uid === $uid)"
+        }
+      }
+    },
+    "daily": {
+      "$day": {
+        ".read": "auth != null",
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid && !data.exists()"
+        }
+      }
+    },
+    "live": {
+      ".read": "auth != null",
+      "$gid": {
+        ".write": "auth != null && (root.child('games/' + $gid + '/host/uid').val() === auth.uid || root.child('games/' + $gid + '/guest/uid').val() === auth.uid)"
+      }
+    },
+    "games": {
+      "$gid": {
+        ".read": "auth != null",
+        ".write": "auth != null && !data.exists() && newData.child('host/uid').val() === auth.uid",
+        "guest": {
+          ".write": "auth != null && !data.exists() && newData.child('uid').val() === auth.uid && !data.parent().child('result').exists() && data.parent().child('host').exists()"
+        },
+        "state": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && (root.child('games/' + $gid + '/host/uid').val() === auth.uid || root.child('games/' + $gid + '/guest/uid').val() === auth.uid)"
+          }
+        },
+        "offer": {
+          ".write": "auth != null && (root.child('games/' + $gid + '/host/uid').val() === auth.uid || root.child('games/' + $gid + '/guest/uid').val() === auth.uid)"
+        },
+        "result": {
+          ".write": "auth != null && !data.exists() && ((root.child('games/' + $gid + '/host/uid').val() === auth.uid || root.child('games/' + $gid + '/guest/uid').val() === auth.uid) || root.child('challenges/' + auth.uid + '/' + $gid).exists())"
+        },
+        "rematch": {
+          ".write": "auth != null && (root.child('games/' + $gid + '/host/uid').val() === auth.uid || root.child('games/' + $gid + '/guest/uid').val() === auth.uid) && !data.exists()"
+        },
+        "chat": {
+          "$msg": {
+            ".write": "auth != null && (root.child('games/' + $gid + '/host/uid').val() === auth.uid || root.child('games/' + $gid + '/guest/uid').val() === auth.uid) && !data.exists()",
+            ".validate": "newData.child('uid').val() === auth.uid && newData.child('text').isString() && newData.child('text').val().length <= 200"
+          }
+        }
+      }
+    }
+  }
+}
